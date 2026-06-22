@@ -1,27 +1,36 @@
 package Snake_game;
 import java.awt.Point;
 import java.io.Serializable;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.ArrayList;
 
 public class GameData implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    public ConcurrentHashMap<Integer, Snake> players;
+    public ArrayList<Snake> players;
     public Food food;
-    public CopyOnWriteArrayList<SpecialFood> droppedFoods;
+    public ArrayList<SpecialFood> droppedFoods;
 
     private boolean isGameOver = false;
     private int winnerId = -1;
-    private String winnerName = ""; // BỔ SUNG: Tên người thắng cuộc
+    private String winnerName = "";
 
     public boolean isAutoFoodActive = false;
     public int timeBarWidth = 0;
+    public boolean isWaiting = true;
 
     public GameData() {
-        this.players = new ConcurrentHashMap<>();
+        this.players = new ArrayList<>();
         this.food = new Food();
-        this.droppedFoods = new CopyOnWriteArrayList<>();
+        this.droppedFoods = new ArrayList<>();
+    }
+
+    public Snake getPlayerById(int id) {
+        for (Snake snake : players) {
+            if (snake.getId() == id) {
+                return snake;
+            }
+        }
+        return null;
     }
 
     public void resetMatch() {
@@ -30,18 +39,26 @@ public class GameData implements Serializable {
         this.winnerName = "";
         this.droppedFoods.clear();
         this.food = new Food();
-        for (Integer id : players.keySet()) {
+        for (int i = 0; i < players.size(); i++) {
+            int id = players.get(i).getId();
             int startCoord = 150 + ((id * 60) % 300);
-            String oldName = players.get(id).getName();
-            players.put(id, new Snake(id, oldName, startCoord, startCoord));
+            String oldName = players.get(i).getName();
+            players.set(i, new Snake(id, oldName, startCoord, startCoord));
+        }
+        if (players.size() < 2) {
+            this.isWaiting = true;
+        } else {
+            this.isWaiting = false;
         }
     }
 
-    public void addPlayer(int id, Snake snake) { players.put(id, snake); }
+    public void addPlayer(Snake snake) {
+        players.add(snake);
+    }
 
     public int getAliveCount() {
         int count = 0;
-        for (Snake snake : players.values()) {
+        for (Snake snake : players) {
             if (!snake.getDead()) count++;
         }
         return count;
@@ -49,7 +66,7 @@ public class GameData implements Serializable {
 
     public boolean nearFood(Snake snake) {
         if (snake == null || snake.getBody().isEmpty() || snake.getDead()) return false;
-        Point snakeHead = snake.getBody().getFirst();
+        Point snakeHead = snake.getBody().get(0);
 
         double distanceNormal = snakeHead.distance(new Point(food.getX() * 30, food.getY() * 30));
         if (distanceNormal <= 120) return true;
@@ -61,10 +78,22 @@ public class GameData implements Serializable {
         return false;
     }
 
-    public boolean isGameOver() { return isGameOver; }
-    public void setGameOver(boolean gameOver) { this.isGameOver = gameOver; }
-    public int getWinnerId() { return winnerId; }
-    public void setWinnerId(int winnerId) { this.winnerId = winnerId; }
-    public String getWinnerName() { return winnerName; }
-    public void setWinnerName(String winnerName) { this.winnerName = winnerName; }
+    public boolean isGameOver() {
+        return isGameOver;
+    }
+    public void setGameOver(boolean gameOver) {
+        this.isGameOver = gameOver;
+    }
+    public int getWinnerId() {
+        return winnerId;
+    }
+    public void setWinnerId(int winnerId) {
+        this.winnerId = winnerId;
+    }
+    public String getWinnerName() {
+        return winnerName;
+    }
+    public void setWinnerName(String winnerName) {
+        this.winnerName = winnerName;
+    }
 }

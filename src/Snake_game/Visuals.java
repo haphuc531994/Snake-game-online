@@ -18,16 +18,19 @@ public class Visuals {
         if (data == null) return;
         switch (type) {
             case SNAKE:
-                for (Snake snake : data.players.values()) {
+                for (Snake snake : data.players) {
                     if (!snake.getDead()) drawSnake(g, snake);
                 }
                 break;
             case HEAD:
-                for (Snake snake : data.players.values()) {
+                for (Snake snake : data.players) {
                     if (!snake.getDead() && !snake.getBody().isEmpty())
                         drawSnakeHead(g, snake, snake.getBody().get(0), data.nearFood(snake));
                 }
                 drawEndMenu(g, data);
+                if (data.isWaiting) {
+                    drawWaitScreen(g, data);
+                }
                 break;
             case FOOD:
                 drawFood(g, data.food);
@@ -39,12 +42,22 @@ public class Visuals {
                 break;
             case HUD:
                 drawHUD(g, data);
+                drawScoreboard(g, data);
                 break;
             case GRID:
                 drawGrid(g);
                 break;
             default:
                 break;
+        }
+    }
+
+    private void drawScoreboard(Graphics g, GameData data) {
+        Snake mySnake = data.getPlayerById(myId);
+        if (mySnake != null) {
+            g.setColor(Color.YELLOW);
+            g.setFont(new Font("Arial", Font.BOLD, 20));
+            g.drawString(mySnake.getName() + " - score: " + mySnake.getScore(), 520, 80);
         }
     }
 
@@ -67,7 +80,6 @@ public class Visuals {
     private void drawSnakeHead(Graphics g, Snake snake, Point head, boolean nearFood) {
         boolean isMe = (snake.getId() == myId);
 
-        // BỔ SUNG: Vẽ Tên lơ lửng trên đầu con rắn
         g.setColor(Color.WHITE);
         g.setFont(new Font("Arial", Font.BOLD, 12));
         FontMetrics fm = g.getFontMetrics();
@@ -118,7 +130,7 @@ public class Visuals {
     }
 
     private void drawEndMenu(Graphics g, GameData data) {
-        Snake mySnake = data.players.get(myId);
+        Snake mySnake = data.getPlayerById(myId);
 
         if (data.isGameOver()) {
             g.setColor(new Color(0, 0, 0, 180));
@@ -127,7 +139,6 @@ public class Visuals {
             g.setColor(Color.YELLOW);
             g.setFont(new Font("Arial", Font.BOLD, 42));
 
-            // CẬP NHẬT: Hiển thị Tên người chiến thắng
             String winText = data.getWinnerName().toUpperCase() + " WINS!";
             if (data.getWinnerId() == myId) {
                 winText = "VICTORY! YOU WIN";
@@ -188,5 +199,20 @@ public class Visuals {
             g.drawLine(0, i*cell, 600, i*cell);
             g.drawLine(i*cell, 0, i*cell, 600);
         }
+    }
+
+    private void drawWaitScreen(Graphics g, GameData data) {
+        g.setColor(new Color(0, 0, 0, 200));
+        g.fillRect(0, 0, 600, 600);
+
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Arial", Font.BOLD, 42));
+        FontMetrics fm = g.getFontMetrics();
+        String title = "FINDING PLAYERS...";
+        g.drawString(title, (600 - fm.stringWidth(title)) / 2, 280);
+
+        g.setFont(new Font("Arial", Font.BOLD, 18));
+        String countText = "Players connected: " + data.players.size() + " / 2";
+        g.drawString(countText, (600 - fm.stringWidth(countText)) / 2, 330);
     }
 }
